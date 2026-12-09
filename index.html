@@ -3,16 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Открытие</title>
+  <title>Новогодний подарок</title>
   <style>
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101729; color: #f4f6ff; }
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center; }
+    :root { color-scheme: light; font-family: system-ui, sans-serif; background: #174d37; color: #19392b; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center;
+           background: repeating-linear-gradient(135deg, #174d37 0 126px, #973346 126px 252px); }
     main { box-sizing: border-box; width: min(100% - 2rem, 34rem); padding: clamp(1.5rem, 6vw, 3rem);
-           border: 1px solid #3b4765; border-radius: 1.25rem; background: #19243b; text-align: center; }
-    h1 { margin: 0 0 1rem; font-size: clamp(1.75rem, 7vw, 2.75rem); line-height: 1.1; }
-    p { line-height: 1.5; color: #d4def4; }
-    .countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin: 1.5rem 0; }
-    .countdown strong { display: block; font-size: clamp(1.35rem, 6vw, 2.5rem); font-variant-numeric: tabular-nums; color: #cbddff; }
+           border: 1px solid #d8b574; border-radius: 1.25rem; background: #fff9ec; text-align: center;
+           box-shadow: 0 1.25rem 3rem #14211970; }
+    h1 { margin: 0 0 1rem; font-family: Georgia, serif; font-size: clamp(2rem, 8vw, 3.5rem); line-height: 1.1; }
+    #waiting h1 { font-size: min(3.5rem, 8vw); white-space: nowrap; }
+    p { line-height: 1.5; }
+    .countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin-top: 1.5rem; }
+    .countdown > div { padding: .65rem 0; border-radius: .65rem; background: #edf2e8; }
+    .countdown strong { display: block; font-size: clamp(1.35rem, 6vw, 2.5rem); font-variant-numeric: tabular-nums; color: #933144; }
     .countdown span { font-size: .875rem; }
     img { display: block; width: 100%; max-width: 24rem; height: auto; margin: 1.25rem auto 0; background: white; }
     [hidden] { display: none !important; }
@@ -21,8 +25,8 @@
 <body>
   <main>
     <section id="waiting">
-      <h1>Скоро откроется</h1>
-      <p>Возвращайтесь 25 декабря в 12:00 (UTC+5).</p>
+      <h1>Привет, Настя!</h1>
+      <p>Эльфы ещё упаковывают твой подарок</p>
       <div class="countdown" role="timer" aria-label="До открытия осталось">
         <div><strong id="days">—</strong><span>дни</span></div>
         <div><strong id="hours">—</strong><span>часы</span></div>
