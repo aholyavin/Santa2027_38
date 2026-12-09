@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Открытие</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101729; color: #f4f6ff; }
+    body { margin: 0; min-height: 100svh; display: grid; place-items: center; }
+    main { box-sizing: border-box; width: min(100% - 2rem, 34rem); padding: clamp(1.5rem, 6vw, 3rem);
+           border: 1px solid #3b4765; border-radius: 1.25rem; background: #19243b; text-align: center; }
+    h1 { margin: 0 0 1rem; font-size: clamp(1.75rem, 7vw, 2.75rem); line-height: 1.1; }
+    p { line-height: 1.5; color: #d4def4; }
+    .countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin: 1.5rem 0; }
+    .countdown strong { display: block; font-size: clamp(1.35rem, 6vw, 2.5rem); font-variant-numeric: tabular-nums; color: #cbddff; }
+    .countdown span { font-size: .875rem; }
+    img { display: block; width: 100%; max-width: 24rem; height: auto; margin: 1.25rem auto 0; background: white; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <section id="waiting">
+      <h1>Скоро откроется</h1>
+      <p>Возвращайтесь 25 декабря в 12:00 (UTC+5).</p>
+      <div class="countdown" role="timer" aria-label="До открытия осталось">
+        <div><strong id="days">—</strong><span>дни</span></div>
+        <div><strong id="hours">—</strong><span>часы</span></div>
+        <div><strong id="minutes">—</strong><span>минуты</span></div>
+        <div><strong id="seconds">—</strong><span>секунды</span></div>
+      </div>
+    </section>
+    <section id="opened" hidden>
+      <h1>QR-код</h1>
+      <p id="status" role="status">Загружаем изображение…</p>
+      <img id="qr" alt="Актуальный QR-код" hidden>
+    </section>
+    <noscript><p>Включите JavaScript, чтобы увидеть таймер и QR-код.</p></noscript>
+  </main>
+  <script>
+    const opensAt = Date.parse('2026-12-25T12:00:00+05:00');
+    const waiting = document.getElementById('waiting');
+    const opened = document.getElementById('opened');
+    const status = document.getElementById('status');
+    const qr = document.getElementById('qr');
+    const units = ['days', 'hours', 'minutes', 'seconds'].map(id => document.getElementById(id));
+
+    function showImage() {
+      waiting.hidden = true;
+      opened.hidden = false;
+      qr.onload = () => {
+        qr.hidden = false;
+        status.hidden = true;
+      };
+      qr.onerror = () => {
+        status.textContent = 'Изображение пока недоступно. Обновите страницу позже.';
+      };
+      qr.src = 'qr.png?v=' + Date.now();
+    }
+
+    function update() {
+      const remaining = opensAt - Date.now();
+      if (remaining <= 0) {
+        showImage();
+        return;
+      }
+      const seconds = Math.ceil(remaining / 1000);
+      const values = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
+        Math.floor(seconds / 60) % 60, seconds % 60];
+      values.forEach((value, index) => {
+        units[index].textContent = String(value).padStart(2, '0');
+      });
+      setTimeout(update, Math.min(1000, remaining));
+    }
+
+    update();
+  </script>
+</body>
+</html>
