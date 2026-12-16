@@ -19,6 +19,7 @@
     .countdown strong { display: block; font-size: clamp(1.35rem, 6vw, 2.5rem); font-variant-numeric: tabular-nums; color: #933144; }
     .countdown span { font-size: .875rem; }
     img { display: block; width: 100%; max-width: 24rem; height: auto; margin: 1.25rem auto 0; background: white; }
+    #riddle { max-width: none; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -36,36 +37,39 @@
     </section>
     <section id="opened" hidden>
       <h1>QR-код</h1>
-      <p id="status" role="status">Загружаем изображение…</p>
+      <p id="riddle-status" role="status">Загружаем загадку…</p>
+      <img id="riddle" alt="Загадка от эльфов" hidden>
+      <p id="qr-status" role="status">Загружаем QR-код…</p>
       <img id="qr" alt="Актуальный QR-код" hidden>
     </section>
-    <noscript><p>Включите JavaScript, чтобы увидеть.</p></noscript>
+    <noscript><p>Включите JavaScript, чтобы увидеть таймер и QR-код.</p></noscript>
   </main>
   <script>
     const opensAt = Date.parse('2026-12-25T12:00:00+05:00');
     const waiting = document.getElementById('waiting');
     const opened = document.getElementById('opened');
-    const status = document.getElementById('status');
-    const qr = document.getElementById('qr');
     const units = ['days', 'hours', 'minutes', 'seconds'].map(id => document.getElementById(id));
 
-    function showImage() {
-      waiting.hidden = true;
-      opened.hidden = false;
-      qr.onload = () => {
-        qr.hidden = false;
+    function loadImage(id, message) {
+      const image = document.getElementById(id);
+      const status = document.getElementById(id + '-status');
+      image.onload = () => {
+        image.hidden = false;
         status.hidden = true;
       };
-      qr.onerror = () => {
-        status.textContent = 'Изображение пока недоступно. Обновите страницу позже.';
+      image.onerror = () => {
+        status.textContent = message;
       };
-      qr.src = 'qr.png?v=' + Date.now();
+      image.src = id + '.png?v=' + Date.now();
     }
 
     function update() {
       const remaining = opensAt - Date.now();
       if (remaining <= 0) {
-        showImage();
+        waiting.hidden = true;
+        opened.hidden = false;
+        loadImage('riddle', 'Загадка пока недоступна.');
+        loadImage('qr', 'QR-код пока недоступен. Обновите страницу позже.');
         return;
       }
       const seconds = Math.ceil(remaining / 1000);
