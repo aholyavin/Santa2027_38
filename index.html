@@ -1,26 +1,49 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Новогодний подарок</title>
-  <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; background: #174d37; color: #19392b; }
-    body { margin: 0; min-height: 100svh; display: grid; place-items: center;
-           background: repeating-linear-gradient(135deg, #174d37 0 126px, #973346 126px 252px); }
-    main { box-sizing: border-box; width: min(100% - 2rem, 34rem); padding: clamp(1.5rem, 6vw, 3rem);
-           border: 1px solid #d8b574; border-radius: 1.25rem; background: #fff9ec; text-align: center;
-           box-shadow: 0 1.25rem 3rem #14211970; }
-    h1 { margin: 0 0 1rem; font-family: Georgia, serif; font-size: clamp(2rem, 8vw, 3.5rem); line-height: 1.1; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогодний подарок</title>
+<style>
+  :root { color-scheme: light; font: 16px system-ui, sans-serif; color: #19392b; background: #174d37; }
+  body { margin: 0; min-height: 100vh; padding: 1rem; box-sizing: border-box;
+    background: repeating-linear-gradient(135deg, #174d37 0 126px, #973346 126px 252px); }
+  main { max-width: 44rem; margin: auto; padding: clamp(1rem, 5vw, 2.5rem);
+    background: #fff9ec; border: 1px solid #d8b574; border-radius: 1.25rem; box-shadow: 0 1rem 3rem #14211970; }
+  h1 { margin: 0; font: bold clamp(2rem, 7vw, 3.25rem) Georgia, serif; }
+  h2 { font-family: Georgia, serif; }
+  p { line-height: 1.5; }
+  .message { padding: .75rem 0; border-block: 1px solid #d8b574; }
+  .message p { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1rem; }
+  .word { display: inline-flex; align-items: center; gap: .15rem; white-space: nowrap; }
+  .character { display: inline-grid; place-items: center; min-width: 1.55rem; min-height: 1.85rem;
+    border-radius: .25rem; background: #ede6d6; font: bold .875rem ui-monospace, monospace; }
+  .character.filled { background: #e0ecdd; color: #174d37; }
+  .keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(2.65rem, 1fr)); gap: .55rem; }
+  .keys label { display: grid; gap: .2rem; text-align: center; font-weight: 650; }
+  .keys input { box-sizing: border-box; width: 100%; min-height: 2.65rem; border: 1px solid #8a9a89;
+    border-radius: .4rem; background: white; color: #19392b; text-align: center; font: bold 1.15rem system-ui; }
+  .character.incorrect, .keys input.incorrect { background: #ffe38a; color: #523800; }
+  :focus-visible { outline: 3px solid #973346; outline-offset: 2px; }
+  .gift { width: min(100%, 20rem); margin: 2rem auto 0; text-align: center; }
+  .silver { display: grid; place-content: center; padding: 1rem; border: 1px solid #81888d;
+    border-radius: .75rem; aspect-ratio: 3 / 2; color: #22272b;
+    background: repeating-linear-gradient(121deg, #ffffff35 0 1px, transparent 1px 4px),
+      linear-gradient(120deg, #9ba2a8, #f0f1f3 42%, #b4bac0 68%, #e5e6e7); }
+  button { margin: .8rem auto 0; padding: .7rem 1.2rem; border: 0; border-radius: .5rem;
+    background: #174d37; color: white; font: bold 1rem system-ui; cursor: pointer; }
+  #restart { background: transparent; color: #174d37; border: 1px solid #8a9a89; }
+  img { display: block; width: 100%; height: auto; margin: .75rem auto; }
+  [hidden] { display: none !important; }
+
+    body { display: grid; place-items: center; }
+    main { box-sizing: border-box; width: min(100%, 34rem); text-align: center; }
+    main.puzzle-open { width: min(100%, 44rem); margin-block: 0; text-align: left; }
     #waiting h1 { font-size: min(3.5rem, 8vw); white-space: nowrap; }
-    p { line-height: 1.5; }
     .countdown { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; margin-top: 1.5rem; }
     .countdown > div { padding: .65rem 0; border-radius: .65rem; background: #edf2e8; }
     .countdown strong { display: block; font-size: clamp(1.35rem, 6vw, 2.5rem); font-variant-numeric: tabular-nums; color: #933144; }
     .countdown span { font-size: .875rem; }
-    img { display: block; width: 100%; max-width: 24rem; height: auto; margin: 1.25rem auto 0; background: white; }
-    #riddle { max-width: none; }
-    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
@@ -36,40 +59,193 @@
       </div>
     </section>
     <section id="opened" hidden>
-      <h1>QR-код</h1>
-      <p id="riddle-status" role="status">Загружаем загадку…</p>
-      <img id="riddle" alt="Загадка от эльфов" hidden>
-      <p id="qr-status" role="status">Загружаем QR-код…</p>
-      <img id="qr" alt="Актуальный QR-код" hidden>
+      <h1>Вторая записка эльфов</h1>
+      <p>Надеемся что первая записка всё ещё с тобой</p>
+      <p>Впиши букву в поле под её числом. Она появится во всех местах с этим числом.</p>
+      <div class="message" id="message" aria-label="Зашифрованное послание"></div>
+      <h2 id="keys-title">Твой ключ</h2>
+      <div class="keys" id="keys" role="group" aria-labelledby="keys-title"></div>
+      <p id="progress" role="status"></p>
+      <button id="restart" type="button">Начать заново</button>
+      <div class="gift">
+        <div class="silver" id="cover"><strong>Разгадай-чтобы открыть</strong></div>
+        <button id="reveal" type="button" hidden>Снять серебристый слой</button>
+        <p id="qr-status" role="status" hidden></p>
+        <img id="gift-qr" alt="QR-код для получения подарка" hidden>
+        <p id="qr-update" hidden>Хо-Хо-Хо. Код меняется раз в день.</p>
+      </div>
     </section>
-    <noscript><p>Включите JavaScript, чтобы увидеть таймер и QR-код.</p></noscript>
+    <noscript><p>Включите JavaScript, чтобы увидеть таймер и разгадать записку.</p></noscript>
   </main>
   <script>
+    function startPuzzle() {
+      const sentences = [
+        '34 18 13 3 24 35 / 20 6 18 / 6 3 28, / 21 26 8 / 4 14 26 3 11 6 / 15 22 24 35 8 / 13 18 2 18 31 13 35.',
+        '38 8 / 21 18 4 18 2 35 / 38 35 15 8 21 18, / 38 18 / 22 23 14 31 38 35 9 16.',
+        '35 26 35 / 38 3 / 19 3 34 3 12 / 26 35 13 35 12 / 1 21 18 26.',
+        '38 8 / 12 18 26 35 / 4 / 9 6 18 2 18 38 22 / 18 19 18 38 18 4 18 21 18 / 9 23 18 1.',
+      ];
+      const answer = {
+        1: 'Я', 2: 'Р', 3: 'А', 4: 'В', 6: 'Т', 8: 'Е', 9: 'С', 11: 'Ю', 12: 'Х',
+        13: 'К', 14: 'Ы', 15: 'Ч', 16: 'Ь', 18: 'О', 19: 'З', 20: 'Э', 21: 'Г',
+        22: 'У', 23: 'Л', 24: 'Ж', 26: 'Д', 28: 'М', 31: 'Б', 34: 'П', 35: 'И', 38: 'Н',
+      };
+      const message = document.getElementById('message');
+      const keys = document.getElementById('keys');
+      const progress = document.getElementById('progress');
+      const restart = document.getElementById('restart');
+      const reveal = document.getElementById('reveal');
+      const cover = document.getElementById('cover');
+      const qr = document.getElementById('gift-qr');
+      const qrStatus = document.getElementById('qr-status');
+      const qrUpdate = document.getElementById('qr-update');
+      const solvedKey = 'santa2027-38-main-puzzle-solved-v3';
+      const cells = new Map();
+      const guesses = new Map();
+      const inputs = new Map();
+      const clueCodes = new Set(['1', '2', '3', '4', '6', '8', '9', '18', '34', '35', '38']);
+      let opened = false;
+
+      for (const sentence of sentences) {
+        const row = document.createElement('p');
+        for (const word of sentence.split(' / ')) {
+          const group = document.createElement('span');
+          group.className = 'word';
+          for (const token of word.match(/\d+|[.,]/g)) {
+            const cell = document.createElement('span');
+            cell.textContent = token;
+            if (/^\d+$/.test(token)) {
+              cell.className = 'character';
+              if (!cells.has(token)) cells.set(token, []);
+              cells.get(token).push(cell);
+            }
+            group.append(cell);
+          }
+          row.append(group);
+        }
+        message.append(row);
+      }
+
+      function isSolved() {
+        return [...cells.keys()].every(code => guesses.get(code) === answer[code]);
+      }
+
+      function rememberSolved(solved) {
+        try {
+          if (solved) localStorage.setItem(solvedKey, 'yes');
+          else localStorage.removeItem(solvedKey);
+        } catch {
+          // The puzzle works even when browser storage is unavailable.
+        }
+      }
+
+      function wasSolved() {
+        try {
+          return localStorage.getItem(solvedKey) === 'yes';
+        } catch {
+          return false;
+        }
+      }
+
+      function updateProgress() {
+        const solved = isSolved();
+        reveal.hidden = !solved || opened;
+        progress.textContent = solved ? 'Записка разгадана!' :
+          guesses.size === cells.size ? 'Все поля заполнены. Но не все заполнены правильно.' :
+          'Заполнено ' + guesses.size + ' из ' + cells.size + ' букв.';
+      }
+
+      function setGuess(code, letter) {
+        const input = inputs.get(code);
+        const incorrect = Boolean(letter) && letter !== answer[code];
+        input.value = letter;
+        input.classList.toggle('incorrect', incorrect);
+        input.setAttribute('aria-invalid', String(incorrect));
+        if (letter) guesses.set(code, letter);
+        else guesses.delete(code);
+        for (const cell of cells.get(code)) {
+          cell.textContent = letter || code;
+          cell.classList.toggle('filled', Boolean(letter) && !incorrect);
+          cell.classList.toggle('incorrect', incorrect);
+        }
+      }
+
+      for (const code of [...cells.keys()].sort((left, right) => Number(left) - Number(right))) {
+        const label = document.createElement('label');
+        label.textContent = code;
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.setAttribute('aria-label', 'Буква для числа ' + code);
+        inputs.set(code, input);
+        input.addEventListener('input', () => {
+          const letter = input.value.toUpperCase().match(/[А-ЯЁ]/g)?.at(-1) ?? '';
+          setGuess(code, letter);
+          if (isSolved()) rememberSolved(true);
+          updateProgress();
+        });
+        label.append(input);
+        keys.append(label);
+      }
+
+      restart.addEventListener('click', () => {
+        for (const [code, letter] of guesses) {
+          if (!clueCodes.has(code) || letter !== answer[code]) setGuess(code, '');
+        }
+        qr.onload = null;
+        qr.onerror = null;
+        qr.removeAttribute('src');
+        qr.hidden = true;
+        qrUpdate.hidden = true;
+        qrStatus.hidden = true;
+        cover.hidden = false;
+        opened = false;
+        rememberSolved(false);
+        updateProgress();
+      });
+
+      function openQr() {
+        if (!isSolved() || opened) return;
+        opened = true;
+        updateProgress();
+        qrStatus.hidden = false;
+        qrStatus.textContent = 'Загружаем QR-код…';
+        const source = 'qr.png?v=' + Date.now();
+        qr.onload = () => {
+          cover.hidden = true;
+          qrStatus.hidden = true;
+          qr.hidden = false;
+          qrUpdate.hidden = false;
+        };
+        qr.onerror = () => {
+          opened = false;
+          qrStatus.textContent = 'QR-код пока недоступен. Попробуй ещё раз.';
+          updateProgress();
+        };
+        qr.src = source;
+      }
+
+      reveal.addEventListener('click', openQr);
+      if (wasSolved()) {
+        for (const code of cells.keys()) setGuess(code, answer[code]);
+        openQr();
+      }
+      updateProgress();
+    }
+
     const opensAt = Date.parse('2026-12-25T12:00:00+05:00');
     const waiting = document.getElementById('waiting');
     const opened = document.getElementById('opened');
     const units = ['days', 'hours', 'minutes', 'seconds'].map(id => document.getElementById(id));
-
-    function loadImage(id, message) {
-      const image = document.getElementById(id);
-      const status = document.getElementById(id + '-status');
-      image.onload = () => {
-        image.hidden = false;
-        status.hidden = true;
-      };
-      image.onerror = () => {
-        status.textContent = message;
-      };
-      image.src = id + '.png?v=' + Date.now();
-    }
 
     function update() {
       const remaining = opensAt - Date.now();
       if (remaining <= 0) {
         waiting.hidden = true;
         opened.hidden = false;
-        loadImage('riddle', 'Загадка пока недоступна.');
-        loadImage('qr', 'QR-код пока недоступен. Обновите страницу позже.');
+        opened.parentElement.classList.add('puzzle-open');
+        startPuzzle();
         return;
       }
       const seconds = Math.ceil(remaining / 1000);
