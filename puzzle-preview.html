@@ -14,7 +14,7 @@
   h2 { font-family: Georgia, serif; }
   p { line-height: 1.5; }
   .message { padding: .75rem 0; border-block: 1px solid #d8b574; }
-  .message p { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .7rem; }
+  .message p { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem 1rem; }
   .word { display: inline-flex; align-items: center; gap: .15rem; white-space: nowrap; }
   .character { display: inline-grid; place-items: center; min-width: 1.55rem; min-height: 1.85rem;
     border-radius: .25rem; background: #ede6d6; font: bold .875rem ui-monospace, monospace; }
@@ -23,6 +23,7 @@
   .keys label { display: grid; gap: .2rem; text-align: center; font-weight: 650; }
   .keys input { box-sizing: border-box; width: 100%; min-height: 2.65rem; border: 1px solid #8a9a89;
     border-radius: .4rem; background: white; color: #19392b; text-align: center; font: bold 1.15rem system-ui; }
+  .character.incorrect, .keys input.incorrect { background: #ffe38a; color: #523800; }
   :focus-visible { outline: 3px solid #973346; outline-offset: 2px; }
   .gift { width: min(100%, 20rem); margin: 2rem auto 0; text-align: center; }
   .silver { display: grid; place-content: center; padding: 1rem; border: 1px solid #81888d;
@@ -50,7 +51,7 @@
     <button id="reveal" type="button" hidden>Снять серебристый слой</button>
     <p id="qr-status" role="status" hidden></p>
     <img id="gift-qr" alt="QR-код для получения подарка" hidden>
-    <p id="qr-update" hidden></p>
+    <p id="qr-update" hidden>Код меняется раз в день.</p>
   </div>
   <noscript><p>Включи JavaScript, чтобы разгадать записку.</p></noscript>
 </main>
@@ -75,9 +76,6 @@
   const qrStatus = document.getElementById('qr-status');
   const qrUpdate = document.getElementById('qr-update');
   const solvedKey = 'santa2027-38-puzzle-solved';
-  const dateFormat = new Intl.DateTimeFormat('ru-RU', {
-    dateStyle: 'long', timeZone: 'Asia/Yekaterinburg',
-  });
   const cells = new Map();
   const guesses = new Map();
   const inputs = new Map();
@@ -134,12 +132,17 @@
   }
 
   function setGuess(code, letter) {
-    inputs.get(code).value = letter;
+    const input = inputs.get(code);
+    const incorrect = Boolean(letter) && letter !== answer[code];
+    input.value = letter;
+    input.classList.toggle('incorrect', incorrect);
+    input.setAttribute('aria-invalid', String(incorrect));
     if (letter) guesses.set(code, letter);
     else guesses.delete(code);
     for (const cell of cells.get(code)) {
       cell.textContent = letter || code;
-      cell.classList.toggle('filled', Boolean(letter));
+      cell.classList.toggle('filled', Boolean(letter) && !incorrect);
+      cell.classList.toggle('incorrect', incorrect);
     }
   }
 
@@ -178,19 +181,6 @@
     updateProgress();
   });
 
-  async function showUpdateDate(source) {
-    try {
-      const response = await fetch(source, { method: 'HEAD', cache: 'no-store' });
-      const modified = response.headers.get('Last-Modified');
-      const timestamp = modified ? Date.parse(modified) : NaN;
-      if (response.ok && Number.isFinite(timestamp) && opened && qr.getAttribute('src') === source) {
-        qrUpdate.textContent = 'Код меняется раз в день. Последнее обновление — ' + dateFormat.format(timestamp) + '.';
-      }
-    } catch {
-      // A local HTML preview does not provide HTTP metadata.
-    }
-  }
-
   function openQr() {
     if (!isSolved() || opened) return;
     opened = true;
@@ -202,9 +192,7 @@
       cover.hidden = true;
       qrStatus.hidden = true;
       qr.hidden = false;
-      qrUpdate.textContent = 'Код меняется раз в день. Дата последнего обновления недоступна.';
       qrUpdate.hidden = false;
-      showUpdateDate(source);
     };
     qr.onerror = () => {
       opened = false;
